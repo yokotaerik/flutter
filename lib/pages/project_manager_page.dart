@@ -59,71 +59,138 @@ class _ProjectManagerPageState extends State<ProjectManagerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Gerenciador de Projetos')),
+      appBar: AppBar(
+        title: const Text(
+          'Gerenciador de Projetos',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            letterSpacing: 1.2,
+          ),
+        ),
+        backgroundColor: Colors.indigo,
+        elevation: 2,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addProject,
+        icon: const Icon(Icons.add),
+        label: const Text('Novo Projeto'),
+        backgroundColor: Colors.indigo,
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const Text('Filtrar por status:'),
-                      const SizedBox(width: 8),
-                      DropdownButton<String>(
-                        value: _selectedStatus,
-                        hint: const Text('Todos'),
-                        items: [null, 'Em andamento', 'Concluído']
-                            .map((status) => DropdownMenuItem<String>(
-                                  value: status,
-                                  child: Text(status ?? 'Todos'),
-                                ))
-                            .toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            _selectedStatus = value;
-                          });
-                          _loadProjects();
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: _addProject,
-                    child: const Text('Cadastrar Novo Projeto'),
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: _projects.isEmpty
-                        ? const Text('Nenhum projeto cadastrado.')
-                        : ListView.builder(
-                            itemCount: _projects.length,
-                            itemBuilder: (context, index) {
-                              final project = _projects[index];
-                              return ListTile(
-                                title: Text(project.name),
-                                subtitle: Text('Descrição: ${project.description}\nStatus: ${project.status}'),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit),
-                                      tooltip: 'Editar',
-                                      onPressed: () => _editProject(project),
+          : Container(
+              color: Colors.grey[100],
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Text(
+                          'Filtrar por status:',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 8),
+                        DropdownButton<String>(
+                          value: _selectedStatus,
+                          hint: const Text('Todos'),
+                          items: [null, 'Em andamento', 'Concluído']
+                              .map((status) => DropdownMenuItem<String>(
+                                    value: status,
+                                    child: Text(status ?? 'Todos'),
+                                  ))
+                              .toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedStatus = value;
+                            });
+                            _loadProjects();
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: _projects.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Nenhum projeto cadastrado.',
+                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: _projects.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final project = _projects[index];
+                                return Card(
+                                  elevation: 2,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    leading: CircleAvatar(
+                                      backgroundColor: project.status == 'Concluído'
+                                          ? Colors.green
+                                          : Colors.indigo,
+                                      child: Icon(
+                                        project.status == 'Concluído' ? Icons.check : Icons.work,
+                                        color: Colors.white,
+                                      ),
                                     ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete),
-                                      tooltip: 'Remover',
-                                      onPressed: () => _removeProject(project),
+                                    title: Text(
+                                      project.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 18,
+                                      ),
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 4.0),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            project.description,
+                                            style: const TextStyle(fontSize: 15),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'Status: ${project.status}',
+                                            style: TextStyle(
+                                              color: project.status == 'Concluído'
+                                                  ? Colors.green
+                                                  : Colors.indigo,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.edit, color: Colors.indigo),
+                                          tooltip: 'Editar',
+                                          onPressed: () => _editProject(project),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.delete, color: Colors.redAccent),
+                                          tooltip: 'Remover',
+                                          onPressed: () => _removeProject(project),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
     );

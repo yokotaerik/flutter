@@ -53,64 +53,106 @@ class _PasswordManagerPageState extends State<PasswordManagerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Gerenciador de Senhas')),
+      appBar: AppBar(
+        title: const Text(
+          'Gerenciador de Senhas',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            letterSpacing: 1.2,
+          ),
+        ),
+        backgroundColor: Colors.pink,
+        elevation: 2,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addEntry,
+        icon: const Icon(Icons.add),
+        label: const Text('Nova Senha'),
+        backgroundColor: Colors.pink,
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  if (_debugMessage != null) ...[
-                    Text(_debugMessage!, style: const TextStyle(color: Colors.red)),
-                    const SizedBox(height: 8),
-                  ],
-                  ElevatedButton(
-                    onPressed: _addEntry,
-                    child: const Text('Cadastrar Nova Senha'),
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: _entries.isEmpty
-                        ? const Text('Nenhum serviço cadastrado.')
-                        : ListView.builder(
-                            itemCount: _entries.length,
-                            itemBuilder: (context, index) {
-                              final entry = _entries[index];
-                              final isVisible = _showPassword[index] ?? false;
-                              return ListTile(
-                                title: Text(entry.service),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Usuário: ${entry.username}'),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            isVisible ? 'Senha: ${entry.password}' : 'Senha: ••••••••',
-                                            style: const TextStyle(letterSpacing: 1.5),
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: Icon(
-                                            isVisible ? Icons.visibility_off : Icons.visibility,
-                                          ),
-                                          onPressed: () {
-                                            setState(() {
-                                              _showPassword[index] = !isVisible;
-                                            });
-                                          },
-                                        ),
-                                      ],
+          : Container(
+              color: Colors.grey[100],
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    if (_debugMessage != null) ...[
+                      Text(_debugMessage!, style: const TextStyle(color: Colors.red)),
+                      const SizedBox(height: 8),
+                    ],
+                    Expanded(
+                      child: _entries.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Nenhum serviço cadastrado.',
+                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: _entries.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final entry = _entries[index];
+                                final isVisible = _showPassword[index] ?? false;
+                                return Card(
+                                  elevation: 2,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    leading: CircleAvatar(
+                                      backgroundColor: Colors.pink,
+                                      child: const Icon(Icons.lock, color: Colors.white),
                                     ),
-                                  ],
-                                ),
-                                isThreeLine: true,
-                              );
-                            },
-                          ),
-                  ),
-                ],
+                                    title: Text(
+                                      entry.service,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 4.0),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text('Usuário: ${entry.username}'),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  isVisible ? 'Senha: ${entry.password}' : 'Senha: ••••••••',
+                                                  style: const TextStyle(letterSpacing: 1.5),
+                                                ),
+                                              ),
+                                              IconButton(
+                                                icon: Icon(
+                                                  isVisible ? Icons.visibility_off : Icons.visibility,
+                                                  color: Colors.pink,
+                                                ),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    _showPassword[index] = !isVisible;
+                                                  });
+                                                },
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    isThreeLine: true,
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
     );

@@ -80,55 +80,104 @@ class _EbookCatalogPageState extends State<EbookCatalogPage> {
   Widget build(BuildContext context) {
     final ebooks = _ebooks.where((e) => e.title.toLowerCase().contains(_filter.toLowerCase())).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Catálogo de E-books')),
+      appBar: AppBar(
+        title: const Text(
+          'Catálogo de E-books',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            letterSpacing: 1.2,
+          ),
+        ),
+        backgroundColor: Colors.green,
+        elevation: 2,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addEbook,
+        icon: const Icon(Icons.add),
+        label: const Text('Adicionar E-book'),
+        backgroundColor: Colors.green,
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          decoration: const InputDecoration(labelText: 'Filtrar por título'),
-                          onChanged: (value) => setState(() => _filter = value),
+          : Container(
+              color: Colors.grey[100],
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            decoration: InputDecoration(
+                              labelText: 'Filtrar por título',
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            onChanged: (value) => setState(() => _filter = value),
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add),
-                        onPressed: _addEbook,
-                        tooltip: 'Adicionar E-book',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: ebooks.isEmpty
-                        ? const Text('Nenhum e-book cadastrado.')
-                        : ListView.builder(
-                            itemCount: ebooks.length,
-                            itemBuilder: (context, index) {
-                              final ebook = ebooks[index];
-                              final page = (_progress[ebook.id] ?? 0) + 1;
-                              return ListTile(
-                                title: Text(ebook.title),
-                                subtitle: Text('Página atual: $page de ${ebook.totalPages}'),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit),
+                        IconButton(
+                          icon: const Icon(Icons.add, color: Colors.green),
+                          onPressed: _addEbook,
+                          tooltip: 'Adicionar E-book',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: ebooks.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Nenhum e-book cadastrado.',
+                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: ebooks.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final ebook = ebooks[index];
+                                final page = (_progress[ebook.id] ?? 0) + 1;
+                                return Card(
+                                  elevation: 2,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    leading: CircleAvatar(
+                                      backgroundColor: Colors.green,
+                                      child: const Icon(Icons.menu_book, color: Colors.white),
+                                    ),
+                                    title: Text(
+                                      ebook.title,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 4.0),
+                                      child: Text('Página atual: $page de ${ebook.totalPages}'),
+                                    ),
+                                    trailing: IconButton(
+                                      icon: const Icon(Icons.edit, color: Colors.green),
                                       tooltip: 'Editar página',
                                       onPressed: () => _editProgress(ebook),
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
     );

@@ -93,7 +93,24 @@ class _DiaryPageState extends State<DiaryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Diário Pessoal')),
+      appBar: AppBar(
+        title: const Text(
+          'Diário Pessoal',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            letterSpacing: 1.2,
+          ),
+        ),
+        backgroundColor: Colors.purple,
+        elevation: 2,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addEntry,
+        icon: const Icon(Icons.add),
+        label: const Text('Nova Entrada'),
+        backgroundColor: Colors.purple,
+      ),
       body: _loading
           ? Center(
               child: Column(
@@ -107,63 +124,104 @@ class _DiaryPageState extends State<DiaryPage> {
                 ],
               ),
             )
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  if (_debugMessage != null) ...[
-                    Text(_debugMessage!, style: const TextStyle(color: Colors.red)),
-                    const SizedBox(height: 8),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _searchController,
-                          decoration: const InputDecoration(
-                            labelText: 'Buscar por título',
-                            prefixIcon: Icon(Icons.search),
+          : Container(
+              color: Colors.grey[100],
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    if (_debugMessage != null) ...[
+                      Text(_debugMessage!, style: const TextStyle(color: Colors.red)),
+                      const SizedBox(height: 8),
+                    ],
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _searchController,
+                            decoration: InputDecoration(
+                              labelText: 'Buscar por título',
+                              prefixIcon: const Icon(Icons.search),
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      ElevatedButton(
-                        onPressed: _addEntry,
-                        child: const Text('Nova Entrada'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: _filteredEntries.isEmpty
-                        ? const Text('Nenhuma entrada encontrada.')
-                        : ListView.builder(
-                            itemCount: _filteredEntries.length,
-                            itemBuilder: (context, index) {
-                              final entry = _filteredEntries[index];
-                              return Dismissible(
-                                key: Key(entry.title + entry.date.toIso8601String()),
-                                direction: DismissDirection.endToStart,
-                                background: Container(
-                                  color: Colors.red,
-                                  alignment: Alignment.centerRight,
-                                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                                  child: const Icon(Icons.delete, color: Colors.white),
-                                ),
-                                onDismissed: (_) => _deleteEntry(index),
-                                child: ListTile(
-                                  title: Text(entry.title),
-                                  subtitle: Text(
-                                    '${entry.date.day}/${entry.date.month}/${entry.date.year}\n${entry.content}',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              );
-                            },
+                        const SizedBox(width: 10),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
-                  ),
-                ],
+                          onPressed: _addEntry,
+                          child: const Text('Nova Entrada'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: _filteredEntries.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Nenhuma entrada encontrada.',
+                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: _filteredEntries.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final entry = _filteredEntries[index];
+                                return Dismissible(
+                                  key: Key(entry.title + entry.date.toIso8601String()),
+                                  direction: DismissDirection.endToStart,
+                                  background: Container(
+                                    color: Colors.red,
+                                    alignment: Alignment.centerRight,
+                                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                                    child: const Icon(Icons.delete, color: Colors.white),
+                                  ),
+                                  onDismissed: (_) => _deleteEntry(index),
+                                  child: Card(
+                                    elevation: 2,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: ListTile(
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                      leading: CircleAvatar(
+                                        backgroundColor: Colors.purple,
+                                        child: const Icon(Icons.book, color: Colors.white),
+                                      ),
+                                      title: Text(
+                                        entry.title,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 18,
+                                        ),
+                                      ),
+                                      subtitle: Padding(
+                                        padding: const EdgeInsets.only(top: 4.0),
+                                        child: Text(
+                                          '${entry.date.day}/${entry.date.month}/${entry.date.year}\n${entry.content}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
     );

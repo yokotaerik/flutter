@@ -60,74 +60,128 @@ class _MovieCatalogPageState extends State<MovieCatalogPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Catálogo de Filmes')),
+      appBar: AppBar(
+        title: const Text(
+          'Catálogo de Filmes',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            letterSpacing: 1.2,
+          ),
+        ),
+        backgroundColor: Colors.blue,
+        elevation: 2,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addMovie,
+        icon: const Icon(Icons.add),
+        label: const Text('Adicionar Filme'),
+        backgroundColor: Colors.blue,
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _searchController,
-                          decoration: const InputDecoration(
-                            labelText: 'Buscar por título ou diretor',
-                            prefixIcon: Icon(Icons.search),
+          : Container(
+              color: Colors.grey[100],
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _searchController,
+                            decoration: InputDecoration(
+                              labelText: 'Buscar por título ou diretor',
+                              prefixIcon: const Icon(Icons.search),
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            onChanged: (value) {
+                              setState(() => _search = value);
+                              _loadMovies();
+                            },
                           ),
-                          onChanged: (value) {
-                            setState(() => _search = value);
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _search = '');
                             _loadMovies();
                           },
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _search = '');
-                          _loadMovies();
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: _addMovie,
-                    child: const Text('Adicionar Filme'),
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: _movies.isEmpty
-                        ? const Text('Nenhum filme cadastrado.')
-                        : ListView.builder(
-                            itemCount: _movies.length,
-                            itemBuilder: (context, index) {
-                              final movie = _movies[index];
-                              return ListTile(
-                                title: Text(movie.title),
-                                subtitle: Text('Diretor: ${movie.director}\nAno: ${movie.year}'),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit),
-                                      tooltip: 'Editar',
-                                      onPressed: () => _editMovie(movie),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: _movies.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Nenhum filme cadastrado.',
+                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: _movies.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final movie = _movies[index];
+                                return Card(
+                                  elevation: 2,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    leading: CircleAvatar(
+                                      backgroundColor: Colors.blue,
+                                      child: const Icon(Icons.movie, color: Colors.white),
                                     ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete),
-                                      tooltip: 'Remover',
-                                      onPressed: () => _removeMovie(movie),
+                                    title: Text(
+                                      movie.title,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 18,
+                                      ),
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 4.0),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text('Diretor: ${movie.director}'),
+                                          const SizedBox(height: 4),
+                                          Text('Ano: ${movie.year}'),
+                                        ],
+                                      ),
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.edit, color: Colors.blue),
+                                          tooltip: 'Editar',
+                                          onPressed: () => _editMovie(movie),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.delete, color: Colors.redAccent),
+                                          tooltip: 'Remover',
+                                          onPressed: () => _removeMovie(movie),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
     );

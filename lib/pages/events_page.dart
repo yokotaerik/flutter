@@ -105,7 +105,28 @@ class _EventsPageState extends State<EventsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Registro de Eventos')),
+      appBar: AppBar(
+        title: const Text(
+          'Registro de Eventos',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            letterSpacing: 1.2,
+          ),
+        ),
+        backgroundColor: Colors.orange,
+        elevation: 2,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          if (_formKey.currentState!.validate() && _selectedDate != null && _selectedTime != null) {
+            _addEvent();
+          }
+        },
+        icon: const Icon(Icons.event),
+        label: const Text('Registrar Evento'),
+        backgroundColor: Colors.orange,
+      ),
       body: _loading
           ? Center(
               child: Column(
@@ -119,70 +140,130 @@ class _EventsPageState extends State<EventsPage> {
                 ],
               ),
             )
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  if (_debugMessage != null) ...[
-                    Text(_debugMessage!, style: const TextStyle(color: Colors.red)),
-                    const SizedBox(height: 8),
-                  ],
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: _pickDate,
-                                child: Text(_selectedDate == null
-                                    ? 'Selecionar Data'
-                                    : '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: _pickTime,
-                                child: Text(_selectedTime == null
-                                    ? 'Selecionar Hora'
-                                    : _selectedTime!.format(context)),
-                              ),
-                            ),
-                          ],
-                        ),
-                        TextFormField(
-                          decoration: const InputDecoration(labelText: 'Descrição'),
-                          validator: (value) => value == null || value.isEmpty ? 'Informe a descrição' : null,
-                          onSaved: (value) => _description = value ?? '',
-                        ),
-                        const SizedBox(height: 10),
-                        ElevatedButton(
-                          onPressed: _addEvent,
-                          child: const Text('Registrar Evento'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: _events.isEmpty
-                        ? const Text('Nenhum evento registrado.')
-                        : ListView.builder(
-                            itemCount: _events.length,
-                            itemBuilder: (context, index) {
-                              final e = _events[index];
-                              return ListTile(
-                                title: Text(e.description),
-                                subtitle: Text(
-                                  '${e.dateTime.day}/${e.dateTime.month}/${e.dateTime.year} - ${e.dateTime.hour.toString().padLeft(2, '0')}:${e.dateTime.minute.toString().padLeft(2, '0')}',
+          : Container(
+              color: Colors.grey[100],
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    if (_debugMessage != null) ...[
+                      Text(_debugMessage!, style: const TextStyle(color: Colors.red)),
+                      const SizedBox(height: 8),
+                    ],
+                    Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.orange,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  onPressed: _pickDate,
+                                  child: Text(_selectedDate == null
+                                      ? 'Selecionar Data'
+                                      : '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}'),
                                 ),
-                              );
-                            },
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.orange,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  onPressed: _pickTime,
+                                  child: Text(_selectedTime == null
+                                      ? 'Selecionar Hora'
+                                      : _selectedTime!.format(context)),
+                                ),
+                              ),
+                            ],
                           ),
-                  ),
-                ],
+                          const SizedBox(height: 10),
+                          TextFormField(
+                            decoration: InputDecoration(
+                              labelText: 'Descrição',
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            validator: (value) => value == null || value.isEmpty ? 'Informe a descrição' : null,
+                            onSaved: (value) => _description = value ?? '',
+                          ),
+                          const SizedBox(height: 10),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.orange,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            onPressed: _addEvent,
+                            child: const Text('Registrar Evento'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: _events.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Nenhum evento registrado.',
+                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: _events.length,
+                              separatorBuilder: (context, index) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final e = _events[index];
+                                return Card(
+                                  elevation: 2,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    leading: CircleAvatar(
+                                      backgroundColor: Colors.orange,
+                                      child: const Icon(Icons.event, color: Colors.white),
+                                    ),
+                                    title: Text(
+                                      e.description,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 4.0),
+                                      child: Text(
+                                        '${e.dateTime.day}/${e.dateTime.month}/${e.dateTime.year} - ${e.dateTime.hour.toString().padLeft(2, '0')}:${e.dateTime.minute.toString().padLeft(2, '0')}',
+                                        style: const TextStyle(fontSize: 15),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
     );
