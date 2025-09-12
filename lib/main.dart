@@ -25,6 +25,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const HomePage(),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
@@ -106,18 +107,10 @@ class HomePage extends StatelessWidget {
               ),
               ElevatedButton(
                 onPressed: () {
-                  // Exemplo de uso do EbookReaderPage
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => EbookReaderPage(
-                        ebookId: 'ebook1',
-                        totalPages: 3,
-                        pages: const [
-                          'Página 1: Bem-vindo ao e-book!',
-                          'Página 2: Conteúdo do e-book.',
-                          'Página 3: Fim do e-book.',
-                        ],
+                      builder: (context) => EbookCatalogPage(
                       ),
                     ),
                   );

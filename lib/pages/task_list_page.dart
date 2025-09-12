@@ -141,7 +141,7 @@ class _TaskEntryDialogState extends State<_TaskEntryDialog> {
               validator: (value) => value == null || value.trim().isEmpty ? 'Informe o título' : null,
             ),
             DropdownButtonFormField<String>(
-              value: _priority,
+              initialValue: _priority,
               decoration: const InputDecoration(labelText: 'Prioridade'),
               items: ['Alta', 'Média', 'Baixa']
                   .map((priority) => DropdownMenuItem<String>(
