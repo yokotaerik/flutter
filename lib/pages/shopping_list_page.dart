@@ -39,7 +39,7 @@ class _ShoppingItensPageState extends State<ShoppingItensPage> {
       setState(() {
         _itens = [];
         _loading = false;
-        _debugMessage = 'Erro: ' + e.toString();
+        _debugMessage = 'Erro: $e';
       });
     }
   }

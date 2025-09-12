@@ -42,7 +42,7 @@ class _EventsPageState extends State<EventsPage> {
       setState(() {
         _events = [];
         _loading = false;
-        _debugMessage = 'Erro: ' + e.toString();
+        _debugMessage = 'Erro: $e';
       });
     }
   }

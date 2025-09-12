@@ -47,7 +47,7 @@ class _DiaryPageState extends State<DiaryPage> {
         _entries = [];
         _filteredEntries = [];
         _loading = false;
-        _debugMessage = 'Erro: ' + e.toString();
+        _debugMessage = 'Erro: $e';
       });
     }
   }
